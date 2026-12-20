@@ -12,10 +12,10 @@
 
     <!-- ===== COMANDO 1: fastfetch ===== -->
     <div class="prompt">
-      <span class="user-host">fabio@fabio2110-it</span>:~$ <span class="command">fastfetch</span>
+      <span class="user-host">fabio@fabio2110-it</span>:~$ <span id="typed-cmd" class="command"></span><span class="cursor" id="intro-cursor"></span>
     </div>
 
-    <section class="fastfetch">
+    <section class="fastfetch hidden-on-load" id="fastfetch-section">
       <pre class="ascii-art">
 __/\\\\\\\\\\\\\\\_____/\\\\\\\\\_____/\\\\\\\\\\\\\____/\\\\\\\\\\\_______/\\\\\_________/\\\\\\\\\__________/\\\______/\\\_____/\\\\\\\____        
  _\/\\\///////////____/\\\\\\\\\\\\\__\/\\\/////////\\\_\/////\\\///______/\\\///\\\_____/\\\///////\\\____/\\\\\\\__/\\\\\\\___/\\\/////\\\__       
@@ -37,7 +37,7 @@ __/\\\\\\\\\\\\\\\_____/\\\\\\\\\_____/\\\\\\\\\\\\\____/\\\\\\\\\\\_______/\\\\
           <div class="info-row"><span class="label">Username:</span> fabio</div>
           <div class="info-row"><span class="label">Hostname:</span> fabio2110</div>
           <div class="info-row"><span class="label">OS:</span> webOS</div>
-          <div class="info-row"><span class="label">Uptime:</span> 20 years</div>
+          <div class="info-row"><span class="label">Uptime:</span> <span id="uptime">20 years</span></div>
           <div class="info-row"><span class="label">Packages:</span> 420</div>
           <div class="info-row"><span class="label">Locale:</span> it_IT</div>
 
@@ -66,35 +66,72 @@ __/\\\\\\\\\\\\\\\_____/\\\\\\\\\_____/\\\\\\\\\\\\\____/\\\\\\\\\\\_______/\\\\
           <div class="info-row"><span class="label">Case:</span> Phanteks XT M3</div>
         </div>
 
-        <!-- COLONNA 3: Altri dispositivi -->
+        <!-- COLONNA 3: Altri dispositivi + Now Playing -->
         <div class="info-col">
           <div class="section-title">My Devices</div>
           <div class="info-row"><span class="label">Laptop:</span> MacBook Pro 2017</div>
           <div class="info-row"><span class="label">Tablet:</span> iPad (A16)</div>
           <div class="info-row"><span class="label">Phone:</span> iPhone 15</div>
           <div class="info-row"><span class="label">Consoles:</span> Xbox Series S, Nintendo Switch</div>
+
+          <div class="section-title" style="margin-top: 16px;">Now Playing</div>
+          <div class="now-playing" id="now-playing">
+            <span class="np-dot">●</span> <span id="np-track">Caricamento...</span>
+            <div class="np-bar"><div class="np-progress" id="np-progress"></div></div>
+          </div>
         </div>
 
       </div>
     </section>
 
-    <!-- ===== COMANDO 2: tree ===== -->
-    <div class="prompt">
-      <span class="user-host">fabio@fabio2110-it</span>:~$ <span class="command">tree</span>
+    <!-- ===== COMANDO 2: tree cliccabile ===== -->
+    <div class="hidden-on-load" id="tree-section">
+      <div class="prompt">
+        <span class="user-host">fabio@fabio2110-it</span>:~$ <span class="command">tree</span>
+        <span class="hint">(clicca sulle cartelle per aprirle)</span>
+      </div>
+
+      <div class="tree-root">.
+        <details class="tree-folder" open>
+          <summary><span class="branch">├──</span> <span class="folder">github/</span></summary>
+          <div class="tree-children">
+            <div><span class="branch">│   ├──</span> <a href="https://github.com/" target="_blank">profile.url</a></div>
+            <div><span class="branch">│   └──</span> <a href="https://github.com/" target="_blank">progetto_1.url</a></div>
+          </div>
+        </details>
+
+        <details class="tree-folder">
+          <summary><span class="branch">├──</span> <span class="folder">progetti/</span></summary>
+          <div class="tree-children">
+            <div><span class="branch">│   ├──</span> <a href="#" target="_blank">mio_progetto.url</a></div>
+            <div><span class="branch">│   └──</span> <a href="#" target="_blank">altro_progetto.url</a></div>
+          </div>
+        </details>
+
+        <details class="tree-folder">
+          <summary><span class="branch">└──</span> <span class="folder">contatti/</span></summary>
+          <div class="tree-children">
+            <div><span class="branch">    ├──</span> <a href="#" target="_blank">instagram.url</a></div>
+            <div><span class="branch">    └──</span> <a href="mailto:tua@email.it">email.url</a></div>
+          </div>
+        </details>
+      </div>
     </div>
 
-    <pre class="tree">.
-├── <span class="folder">github</span>
-│   ├── <a href="https://github.com/" target="_blank">profile.url</a>
-│   └── <a href="https://github.com/" target="_blank">progetto_1.url</a>
-├── <span class="folder">progetti</span>
-│   ├── <a href="#" target="_blank">mio_progetto.url</a>
-│   └── <a href="#" target="_blank">altro_progetto.url</a>
-└── <span class="folder">contatti</span>
-    ├── <a href="#" target="_blank">instagram.url</a>
-    └── <a href="mailto:tua@email.it">email.url</a></pre>
+    <!-- ===== TERMINALE INTERATTIVO ===== -->
+    <section class="terminal-section hidden-on-load" id="terminal-section">
+      <div id="terminal-output">
+        <div class="term-line dim">Digita <span class="command">help</span> per vedere i comandi disponibili.</div>
+      </div>
+
+      <div class="prompt input-row">
+        <span class="user-host">fabio@fabio2110-it</span>:~$&nbsp;
+        <input type="text" id="terminal-input" autocomplete="off" spellcheck="false" aria-label="Terminale interattivo">
+      </div>
+    </section>
 
   </main>
 
+  <script src="script.js"></script>
 </body>
 </html>
