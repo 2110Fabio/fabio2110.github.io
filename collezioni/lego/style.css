@@ -1,0 +1,124 @@
+/* Reset di base */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #16181d;
+  color: #abb2bf;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 16px;
+  line-height: 1.55;
+  padding: 35px;
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+/* Riga di comando */
+.prompt {
+  margin-bottom: 16px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.user-host {
+  color: #61afef;
+  text-decoration: none;
+}
+
+.command {
+  color: #98c379;
+  text-decoration: none;
+}
+
+.command:hover,
+.user-host:hover {
+  text-decoration: underline;
+}
+
+/* Riepilogo e titoli */
+.overview {
+  margin-bottom: 40px;
+}
+
+.section-title {
+  color: #61afef;
+  font-weight: bold;
+  font-size: 16px;
+  border-bottom: 1px dashed rgba(97, 175, 239, 0.5);
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+}
+
+.info-row {
+  white-space: nowrap;
+}
+
+.label {
+  font-weight: bold;
+  color: #e6efff;
+  margin-right: 4px;
+}
+
+/* Blocco categoria LEGO */
+.category-block {
+  margin-bottom: 35px;
+}
+
+.category-count {
+  color: #98c379;
+  font-weight: bold;
+}
+
+.set-list {
+  list-style: none;
+  margin-top: 8px;
+}
+
+.set-item {
+  padding: 3px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.set-branch {
+  color: #828b9c;
+  font-weight: bold;
+  user-select: none;
+}
+
+.set-code {
+  color: #e6efff;
+  font-weight: bold;
+  min-width: 56px;
+}
+
+.set-name {
+  color: #abb2bf;
+}
+
+.set-meta {
+  color: #5c6370;
+  font-size: 14px;
+}
+
+/* Smartphone */
+@media (max-width: 600px) {
+  body {
+    padding: 15px;
+    font-size: 14px;
+  }
+
+  .set-meta {
+    font-size: 12px;
+  }
+}

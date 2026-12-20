@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>fabio@fabio2110-it:~/collezioni/manga</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="container">
+
+    <div class="prompt">
+      <a href="../../index.html" class="user-host">fabio@fabio2110-it</a>:~/collezioni/manga$&nbsp;<span class="command">cat manga.txt</span>
+    </div>
+
+    <!-- Riepilogo totale -->
+    <section class="overview">
+      <div class="section-title">Manga Overview</div>
+      <div class="info-row"><span class="label">Serie:</span> <span id="total-series">0</span></div>
+      <div class="info-row"><span class="label">Volumi:</span> <span id="total-owned">0</span> / <span id="total-vols">0</span> (<span id="total-pct" class="pct">0%</span>)</div>
+    </section>
+
+    <div class="prompt">
+      <span class="user-host">fabio@fabio2110-it</span>:~/collezioni/manga$&nbsp;<span class="command">ls -la</span>
+    </div>
+
+    <!-- Elenco serie generato dai tuoi dati -->
+    <div id="manga-list"></div>
+
+    <div class="prompt" style="margin-top: 30px;">
+      <span class="user-host">fabio@fabio2110-it</span>:~/collezioni/manga$&nbsp;<a href="../../index.html" class="command">cd ~</a>
+    </div>
+
+  </main>
+
+  <script>
+    // =========================================================
+    // INSERISCI QUI I TUOI MANGA (modificabile solo da te)
+    // =========================================================
+    const manga = [
+      {
+        nome: "One Piece",
+        totali: 109,
+        posseduti: [1, 2, 3, 4, 5]
+      },
+      {
+        nome: "Death Note",
+        totali: 12,
+        posseduti: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+      }
+    ];
+
+    function makeBar(pct, size = 20) {
+      const filled = Math.round((pct / 100) * size);
+      const empty = size - filled;
+      return `[${"█".repeat(filled)}<span class="empty">${"░".repeat(empty)}</span>]`;
+    }
+
+    const listEl = document.getElementById("manga-list");
+    let totalOwned = 0;
+    let totalVols = 0;
+
+    manga.forEach(item => {
+      const ownedSet = new Set(item.posseduti);
+      const ownedCount = ownedSet.size;
+      const pct = item.totali > 0 ? Math.round((ownedCount / item.totali) * 100) : 0;
+
+      totalOwned += ownedCount;
+      totalVols += item.totali;
+
+      let volsText = "";
+      for (let i = 1; i <= item.totali; i++) {
+        const label = String(i).padStart(2, "0");
+        volsText += ownedSet.has(i)
+          ? `<span class="owned">[${label}]</span> `
+          : `[${label}] `;
+        if (i % 15 === 0 && i < item.totali) volsText += "\n";
+      }
+
+      const block = document.createElement("section");
+      block.className = "manga-block";
+      block.innerHTML = `
+        <div class="section-title">${item.nome} — <span class="pct">${ownedCount}/${item.totali} (${pct}%)</span></div>
+        <div class="progress-bar">${makeBar(pct)}</div>
+        <pre class="volumes">${volsText}</pre>
+      `;
+      listEl.appendChild(block);
+    });
+
+    const globalPct = totalVols > 0 ? Math.round((totalOwned / totalVols) * 100) : 0;
+    document.getElementById("total-series").textContent = manga.length;
+    document.getElementById("total-owned").textContent = totalOwned;
+    document.getElementById("total-vols").textContent = totalVols;
+    document.getElementById("total-pct").textContent = `${globalPct}%`;
+  </script>
+
+</body>
+</html>

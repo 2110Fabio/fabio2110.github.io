@@ -1,0 +1,113 @@
+/* Reset di base */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #16181d;
+  color: #abb2bf;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 16px;
+  line-height: 1.55;
+  padding: 35px;
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+/* Riga di comando */
+.prompt {
+  margin-bottom: 16px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.user-host {
+  color: #61afef;
+  text-decoration: none;
+}
+
+.command {
+  color: #98c379;
+  text-decoration: none;
+}
+
+.command:hover,
+.user-host:hover {
+  text-decoration: underline;
+}
+
+/* Sezioni e titoli */
+.overview {
+  margin-bottom: 40px;
+}
+
+.section-title {
+  color: #61afef;
+  font-weight: bold;
+  font-size: 16px;
+  border-bottom: 1px dashed rgba(97, 175, 239, 0.5);
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+}
+
+.info-row {
+  white-space: nowrap;
+}
+
+.label {
+  font-weight: bold;
+  color: #e6efff;
+  margin-right: 4px;
+}
+
+.pct {
+  color: #98c379;
+  font-weight: bold;
+}
+
+/* Singolo manga */
+.manga-block {
+  margin-bottom: 35px;
+}
+
+.progress-bar {
+  color: #61afef;
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+}
+
+.progress-bar .empty {
+  color: #3e4451;
+}
+
+.volumes {
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  color: #5c6370;
+}
+
+.volumes .owned {
+  color: #e6efff;
+  font-weight: bold;
+}
+
+/* Smartphone */
+@media (max-width: 600px) {
+  body {
+    padding: 15px;
+    font-size: 14px;
+  }
+
+  .volumes {
+    font-size: 13px;
+  }
+}

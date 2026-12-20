@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>fabio@fabio2110-it:~/collezioni/lego</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="container">
+
+    <div class="prompt">
+      <a href="../../index.html" class="user-host">fabio@fabio2110-it</a>:~/collezioni/lego$&nbsp;<span class="command">cat lego.txt</span>
+    </div>
+
+    <!-- Riepilogo totale -->
+    <section class="overview">
+      <div class="section-title">LEGO Overview</div>
+      <div class="info-row"><span class="label">Categorie:</span> <span id="total-categories">0</span></div>
+      <div class="info-row"><span class="label">Totale set:</span> <span id="total-sets" class="category-count">0</span></div>
+    </section>
+
+    <div class="prompt">
+      <span class="user-host">fabio@fabio2110-it</span>:~/collezioni/lego$&nbsp;<span class="command">ls -la</span>
+    </div>
+
+    <!-- Elenco categorie generato dai tuoi dati -->
+    <div id="lego-list"></div>
+
+    <div class="prompt" style="margin-top: 30px;">
+      <span class="user-host">fabio@fabio2110-it</span>:~/collezioni/lego$&nbsp;<a href="../../index.html" class="command">cd ~</a>
+    </div>
+
+  </main>
+
+  <script>
+    // =========================================================
+    // INSERISCI QUI I TUOI SET LEGO (modificabile solo da te)
+    // =========================================================
+    const lego = [
+      {
+        categoria: "BrickHeadz",
+        set: [
+          { codice: "40619", nome: "EVE & WALL-E", pezzi: 155 }
+        ]
+      },
+      {
+        categoria: "Marvel / DC",
+        set: [
+          { codice: "76xxx", nome: "Nome set esempio", pezzi: 300 }
+        ]
+      },
+      {
+        categoria: "Star Wars",
+        set: [
+          { codice: "75xxx", nome: "Nome set esempio", pezzi: 500 }
+        ]
+      }
+    ];
+
+    const listEl = document.getElementById("lego-list");
+    let totalSets = 0;
+
+    lego.forEach(group => {
+      totalSets += group.set.length;
+
+      const itemsHtml = group.set.map((item, idx) => {
+        const isLast = idx === group.set.length - 1;
+        const branch = isLast ? "└──" : "├──";
+        const meta = item.pezzi ? `<span class="set-meta">(${item.pezzi} pz)</span>` : "";
+        return `
+          <li class="set-item">
+            <span class="set-branch">${branch}</span>
+            <span class="set-code">${item.codice}</span>
+            <span class="set-name">— ${item.nome}</span>
+            ${meta}
+          </li>
+        `;
+      }).join("");
+
+      const block = document.createElement("section");
+      block.className = "category-block";
+      block.innerHTML = `
+        <div class="section-title">${group.categoria} — <span class="category-count">${group.set.length} set</span></div>
+        <ul class="set-list">${itemsHtml}</ul>
+      `;
+      listEl.appendChild(block);
+    });
+
+    document.getElementById("total-categories").textContent = lego.length;
+    document.getElementById("total-sets").textContent = totalSets;
+  </script>
+
+</body>
+</html>
