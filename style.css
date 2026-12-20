@@ -50,13 +50,6 @@ body {
   color: #98c379;
 }
 
-.hint {
-  color: #5c6370;
-  font-weight: normal;
-  font-size: 12px;
-  margin-left: 10px;
-}
-
 /* Cursore lampeggiante */
 .cursor {
   display: inline-block;
@@ -168,143 +161,38 @@ body {
   transition: width 1s linear;
 }
 
-/* ===== NUOVO SISTEMA CARTELLE (TREE) PULITO E ALLINEATO ===== */
+/* Albero dei link statico */
 .tree {
-  line-height: 1.8;
+  font-family: inherit;
+  line-height: 1.6;
+  color: #5c6370;
   padding-bottom: 40px;
-}
-
-.tree-dot {
-  color: #5c6370;
-  font-weight: bold;
-  margin-bottom: 2px;
-}
-
-.tree-folder {
-  position: relative;
-  padding-left: 20px;
-}
-
-/* Linea verticale sinistra */
-.tree-folder::before {
-  content: "";
-  position: absolute;
-  left: 4px;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background-color: #3e4451;
-}
-
-/* Per l'ultima cartella ferma la linea verticale a metà */
-.tree-folder:last-child::before {
-  bottom: auto;
-  height: 13px;
-}
-
-/* Linea orizzontale verso la cartella */
-.tree-folder > summary::before {
-  content: "";
-  position: absolute;
-  left: 4px;
-  top: 13px;
-  width: 12px;
-  height: 1px;
-  background-color: #3e4451;
-}
-
-.tree-folder > summary {
-  list-style: none;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  user-select: none;
-}
-
-.tree-folder > summary::-webkit-details-marker {
-  display: none;
-}
-
-/* Freccina ▸ / ▾ prima del nome cartella */
-.tree-folder > summary::after {
-  content: "▸";
-  color: #5c6370;
-  font-size: 11px;
-  transition: transform 0.15s ease;
-}
-
-.tree-folder[open] > summary::after {
-  content: "▾";
-  color: #61afef;
 }
 
 .folder {
   color: #e6efff;
   font-weight: bold;
-  transition: color 0.15s ease;
 }
 
-.tree-folder > summary:hover .folder {
-  color: #61afef;
-  text-decoration: underline;
-}
-
-/* Lista file dentro la cartella */
-.tree-list {
-  list-style: none;
-  padding-left: 22px;
-  margin-top: 2px;
-  position: relative;
-}
-
-.tree-list li {
-  position: relative;
-}
-
-.tree-list li::before {
-  content: "";
-  position: absolute;
-  left: -14px;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background-color: #3e4451;
-}
-
-.tree-list li:last-child::before {
-  bottom: auto;
-  height: 13px;
-}
-
-.tree-list li::after {
-  content: "";
-  position: absolute;
-  left: -14px;
-  top: 13px;
-  width: 10px;
-  height: 1px;
-  background-color: #3e4451;
-}
-
-.tree-list a {
+.tree a {
   color: #7b8496;
   text-decoration: none;
   transition: color 0.15s ease;
 }
 
-.tree-list a:hover {
+.tree a:hover {
   color: #61afef;
   text-decoration: underline;
 }
 
-/* Responsive */
+/* Schermi medi */
 @media (max-width: 900px) {
   .info-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
+/* Smartphone */
 @media (max-width: 600px) {
   body {
     padding: 15px;
@@ -318,10 +206,5 @@ body {
   .info-grid {
     grid-template-columns: 1fr;
     gap: 24px;
-  }
-
-  .hint {
-    margin-left: 0;
-    width: 100%;
   }
 }
