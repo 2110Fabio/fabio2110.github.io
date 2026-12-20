@@ -156,7 +156,7 @@ body {
 
 .np-progress {
   height: 100%;
-  width: 35%;
+  width: 0%;
   background: #61afef;
   transition: width 1s linear;
 }
