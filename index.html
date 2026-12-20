@@ -37,7 +37,7 @@ __/\\\\\\\\\\\\\\\_____/\\\\\\\\\_____/\\\\\\\\\\\\\____/\\\\\\\\\\\_______/\\\\
           <div class="info-row"><span class="label">Username:</span> fabio</div>
           <div class="info-row"><span class="label">Hostname:</span> fabio2110</div>
           <div class="info-row"><span class="label">OS:</span> webOS</div>
-          <div class="info-row"><span class="label">Uptime:</span> <span id="uptime">20 years</span></div>
+          <div class="info-row"><span class="label">Uptime:</span> 20 years</div>
           <div class="info-row"><span class="label">Packages:</span> 420</div>
           <div class="info-row"><span class="label">Locale:</span> it_IT</div>
 
@@ -84,49 +84,39 @@ __/\\\\\\\\\\\\\\\_____/\\\\\\\\\_____/\\\\\\\\\\\\\____/\\\\\\\\\\\_______/\\\\
       </div>
     </section>
 
-    <!-- ===== COMANDO 2: tree cliccabile ===== -->
-    <div class="hidden-on-load" id="tree-section">
+    <!-- ===== COMANDO 2: tree cliccabile e allineato ===== -->
+    <section class="hidden-on-load" id="tree-section">
       <div class="prompt">
         <span class="user-host">fabio@fabio2110-it</span>:~$ <span class="command">tree</span>
         <span class="hint">(clicca sulle cartelle per aprirle)</span>
       </div>
 
-      <div class="tree-root">.
+      <div class="tree">
+        <div class="tree-dot">.</div>
+
         <details class="tree-folder" open>
-          <summary><span class="branch">├──</span> <span class="folder">github/</span></summary>
-          <div class="tree-children">
-            <div><span class="branch">│   ├──</span> <a href="https://github.com/" target="_blank">profile.url</a></div>
-            <div><span class="branch">│   └──</span> <a href="https://github.com/" target="_blank">progetto_1.url</a></div>
-          </div>
+          <summary><span class="folder">github/</span></summary>
+          <ul class="tree-list">
+            <li><a href="https://github.com/" target="_blank">profile.url</a></li>
+            <li><a href="https://github.com/" target="_blank">progetto_1.url</a></li>
+          </ul>
         </details>
 
         <details class="tree-folder">
-          <summary><span class="branch">├──</span> <span class="folder">progetti/</span></summary>
-          <div class="tree-children">
-            <div><span class="branch">│   ├──</span> <a href="#" target="_blank">mio_progetto.url</a></div>
-            <div><span class="branch">│   └──</span> <a href="#" target="_blank">altro_progetto.url</a></div>
-          </div>
+          <summary><span class="folder">progetti/</span></summary>
+          <ul class="tree-list">
+            <li><a href="#" target="_blank">mio_progetto.url</a></li>
+            <li><a href="#" target="_blank">altro_progetto.url</a></li>
+          </ul>
         </details>
 
         <details class="tree-folder">
-          <summary><span class="branch">└──</span> <span class="folder">contatti/</span></summary>
-          <div class="tree-children">
-            <div><span class="branch">    ├──</span> <a href="#" target="_blank">instagram.url</a></div>
-            <div><span class="branch">    └──</span> <a href="mailto:tua@email.it">email.url</a></div>
-          </div>
+          <summary><span class="folder">contatti/</span></summary>
+          <ul class="tree-list">
+            <li><a href="#" target="_blank">instagram.url</a></li>
+            <li><a href="mailto:tua@email.it">email.url</a></li>
+          </ul>
         </details>
-      </div>
-    </div>
-
-    <!-- ===== TERMINALE INTERATTIVO ===== -->
-    <section class="terminal-section hidden-on-load" id="terminal-section">
-      <div id="terminal-output">
-        <div class="term-line dim">Digita <span class="command">help</span> per vedere i comandi disponibili.</div>
-      </div>
-
-      <div class="prompt input-row">
-        <span class="user-host">fabio@fabio2110-it</span>:~$&nbsp;
-        <input type="text" id="terminal-input" autocomplete="off" spellcheck="false" aria-label="Terminale interattivo">
       </div>
     </section>
 

@@ -12,21 +12,6 @@ body {
   font-size: 14px;
   line-height: 1.5;
   padding: 35px;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-/* Tema easter egg "matrix" */
-body.theme-matrix {
-  background-color: #0b110b;
-  color: #7ee787;
-}
-body.theme-matrix .user-host,
-body.theme-matrix .ascii-art,
-body.theme-matrix .section-title,
-body.theme-matrix .tree-folder a:hover {
-  color: #00ff41;
-  border-color: #00ff41;
-  text-shadow: 0 0 8px rgba(0, 255, 65, 0.35);
 }
 
 .container {
@@ -89,7 +74,7 @@ body.theme-matrix .tree-folder a:hover {
 
 /* Sezione Fastfetch */
 .fastfetch {
-  margin-bottom: 40px;
+  margin-bottom: 45px;
 }
 
 .ascii-art {
@@ -183,25 +168,75 @@ body.theme-matrix .tree-folder a:hover {
   transition: width 1s linear;
 }
 
-/* Tree cliccabile */
-.tree-root {
-  margin-bottom: 35px;
-  line-height: 1.7;
-  white-space: pre;
+/* ===== NUOVO SISTEMA CARTELLE (TREE) PULITO E ALLINEATO ===== */
+.tree {
+  line-height: 1.8;
+  padding-bottom: 40px;
 }
 
-.tree-folder summary {
+.tree-dot {
+  color: #5c6370;
+  font-weight: bold;
+  margin-bottom: 2px;
+}
+
+.tree-folder {
+  position: relative;
+  padding-left: 20px;
+}
+
+/* Linea verticale sinistra */
+.tree-folder::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: #3e4451;
+}
+
+/* Per l'ultima cartella ferma la linea verticale a metà */
+.tree-folder:last-child::before {
+  bottom: auto;
+  height: 13px;
+}
+
+/* Linea orizzontale verso la cartella */
+.tree-folder > summary::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 13px;
+  width: 12px;
+  height: 1px;
+  background-color: #3e4451;
+}
+
+.tree-folder > summary {
   list-style: none;
   cursor: pointer;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
 }
 
-.tree-folder summary::-webkit-details-marker {
+.tree-folder > summary::-webkit-details-marker {
   display: none;
 }
 
-.branch {
+/* Freccina ▸ / ▾ prima del nome cartella */
+.tree-folder > summary::after {
+  content: "▸";
   color: #5c6370;
+  font-size: 11px;
+  transition: transform 0.15s ease;
+}
+
+.tree-folder[open] > summary::after {
+  content: "▾";
+  color: #61afef;
 }
 
 .folder {
@@ -210,59 +245,57 @@ body.theme-matrix .tree-folder a:hover {
   transition: color 0.15s ease;
 }
 
-.tree-folder summary:hover .folder {
+.tree-folder > summary:hover .folder {
   color: #61afef;
   text-decoration: underline;
 }
 
-.tree-children a {
+/* Lista file dentro la cartella */
+.tree-list {
+  list-style: none;
+  padding-left: 22px;
+  margin-top: 2px;
+  position: relative;
+}
+
+.tree-list li {
+  position: relative;
+}
+
+.tree-list li::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: #3e4451;
+}
+
+.tree-list li:last-child::before {
+  bottom: auto;
+  height: 13px;
+}
+
+.tree-list li::after {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 13px;
+  width: 10px;
+  height: 1px;
+  background-color: #3e4451;
+}
+
+.tree-list a {
   color: #7b8496;
   text-decoration: none;
   transition: color 0.15s ease;
 }
 
-.tree-children a:hover {
+.tree-list a:hover {
   color: #61afef;
   text-decoration: underline;
-}
-
-/* Terminale interattivo */
-.terminal-section {
-  border-top: 1px dashed #2c313c;
-  padding-top: 20px;
-  margin-bottom: 60px;
-}
-
-.term-line {
-  margin-bottom: 6px;
-  white-space: pre-wrap;
-}
-
-.term-line.dim {
-  color: #5c6370;
-}
-
-.term-line.err {
-  color: #e06c75;
-}
-
-.term-line.ok {
-  color: #98c379;
-}
-
-.input-row {
-  margin-top: 8px;
-}
-
-#terminal-input {
-  background: transparent;
-  border: none;
-  outline: none;
-  color: #e6efff;
-  font-family: inherit;
-  font-size: 14px;
-  flex: 1;
-  min-width: 150px;
 }
 
 /* Responsive */
