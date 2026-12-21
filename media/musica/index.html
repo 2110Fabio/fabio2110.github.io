@@ -72,11 +72,15 @@
   </main>
 
   <script>
-    // INCOLLA QUI IL LINK CSV DEL TUO GOOGLE FOGLIO
-    // Colonne richieste: album | artista | anno | copertina | traccia | voto
-    const SHEET_CSV_URL = "";
+    // 1) Scheda principale "lista" (album | artista | anno | copertina)
+    const ALBUMS_INDEX_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ8L09Wvgg7qSP8mg63623IdLsEFl-yVZoGArjKiC40uQwA6cv0Ljau_4dWkfIPNLgjfmJxd7y7uza4/pub?output=csv";
 
-    // Dati dimostrativi (usati finché non incolli il link del Google Foglio)
+    // 2) Una riga per ogni scheda album: "Nome uguale alla colonna album": "link CSV"
+    const ALBUM_SHEETS = {
+      // "After Hours": "https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
+    };
+
+    // Dati dimostrativi (usati finché non incolli il link di ALBUMS_INDEX_CSV)
     const demoAlbums = [
       {
         nome: "Good Kid, m.A.A.d City",
@@ -91,36 +95,14 @@
         ]
       },
       {
-        nome: "Random Access Memories",
-        artista: "Daft Punk",
-        anno: "2013",
-        copertina: "https://via.placeholder.com/300/21252b/61afef?text=RAM",
-        tracce: [
-          { nome: "Give Life Back to Music", voto: 9 },
-          { nome: "Instant Crush", voto: 10 },
-          { nome: "Get Lucky", voto: 8.5 }
-        ]
-      },
-      {
         nome: "After Hours",
         artista: "The Weeknd",
         anno: "2020",
         copertina: "https://via.placeholder.com/300/21252b/61afef?text=After+Hours",
         tracce: [
           { nome: "Alone Again", voto: 8 },
-          { nome: "Blinding Lights", voto: 9 },
+          { nome: "Blinding Lights", voto: 9.5 },
           { nome: "Save Your Tears", voto: 8.5 }
-        ]
-      },
-      {
-        nome: "Graduation",
-        artista: "Kanye West",
-        anno: "2007",
-        copertina: "https://via.placeholder.com/300/21252b/61afef?text=Graduation",
-        tracce: [
-          { nome: "Good Morning", voto: 9 },
-          { nome: "Stronger", voto: 9.5 },
-          { nome: "Flashing Lights", voto: 10 }
         ]
       },
       {
@@ -138,7 +120,7 @@
 
     let albums = [];
     let activeIndex = 0;
-    let sortMode = "album"; // "album" | "artist"
+    let sortMode = "album";
 
     function getAvg(album) {
       const valid = album.tracce.map(t => t.voto).filter(n => !isNaN(n));
@@ -148,6 +130,7 @@
 
     function parseCSV(text) {
       const rows = text.trim().split(/\r?\n/);
+      if (rows.length < 2) return [];
       const headers = rows.shift().split(",").map(h => h.trim().toLowerCase());
       return rows.map(row => {
         const vals = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(v => v.replace(/^"|"$/g, "").trim());
@@ -158,39 +141,52 @@
     }
 
     async function loadData() {
-      if (!SHEET_CSV_URL) {
+      if (!ALBUMS_INDEX_CSV) {
         albums = demoAlbums;
-      } else {
-        try {
-          const res = await fetch(SHEET_CSV_URL);
-          const rows = parseCSV(await res.text());
-          const map = {};
-          rows.forEach(r => {
-            if (!r.album || !r.traccia) return;
-            const key = `${r.album}__${r.artista}`;
-            if (!map[key]) {
-              map[key] = {
-                nome: r.album,
-                artista: r.artista,
-                anno: r.anno || "-",
-                copertina: r.copertina || "https://via.placeholder.com/300/21252b/61afef?text=ALBUM",
-                tracce: []
-              };
-            }
-            map[key].tracce.push({
-              nome: r.traccia,
-              voto: parseFloat((r.voto || "").replace(",", "."))
-            });
-          });
-          albums = Object.values(map);
-        } catch (e) {
-          albums = demoAlbums;
-        }
+        activeIndex = Math.floor(albums.length / 2);
+        renderCoverFlow();
+        renderList();
+        return;
       }
 
-      activeIndex = Math.floor(albums.length / 2);
-      renderCoverFlow();
-      renderList();
+      try {
+        const idxRes = await fetch(ALBUMS_INDEX_CSV);
+        const idxRows = parseCSV(await idxRes.text());
+
+        albums = await Promise.all(idxRows.map(async r => {
+          const nome = r.album;
+          const sheetUrl = ALBUM_SHEETS[nome];
+          let tracce = [];
+
+          if (sheetUrl) {
+            try {
+              const tRes = await fetch(sheetUrl);
+              const tRows = parseCSV(await tRes.text());
+              tracce = tRows
+                .filter(t => t.traccia)
+                .map(t => ({
+                  nome: t.traccia,
+                  voto: parseFloat((t.voto || "").replace(",", "."))
+                }));
+            } catch (e) {}
+          }
+
+          return {
+            nome,
+            artista: r.artista || "-",
+            anno: r.anno || "-",
+            copertina: r.copertina || "https://via.placeholder.com/300/21252b/61afef?text=ALBUM",
+            tracce
+          };
+        }));
+
+        activeIndex = Math.floor(albums.length / 2);
+        renderCoverFlow();
+        renderList();
+      } catch (e) {
+        document.getElementById("album-list").innerHTML =
+          "<li style='padding: 10px; color: #e06c75;'>Errore nel caricamento dei dati da Google Fogli.</li>";
+      }
     }
 
     function renderCoverFlow() {
@@ -282,17 +278,11 @@
     });
 
     document.getElementById("prev-btn").addEventListener("click", () => {
-      if (activeIndex > 0) {
-        activeIndex--;
-        renderCoverFlow();
-      }
+      if (activeIndex > 0) { activeIndex--; renderCoverFlow(); }
     });
 
     document.getElementById("next-btn").addEventListener("click", () => {
-      if (activeIndex < albums.length - 1) {
-        activeIndex++;
-        renderCoverFlow();
-      }
+      if (activeIndex < albums.length - 1) { activeIndex++; renderCoverFlow(); }
     });
 
     document.getElementById("open-active-btn").addEventListener("click", () => {
