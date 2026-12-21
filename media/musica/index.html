@@ -35,7 +35,9 @@
         <button class="sort-btn" id="sort-artist">▾ ARTISTA</button>
       </div>
 
-      <ul class="album-list" id="album-list"></ul>
+      <ul class="album-list" id="album-list">
+        <li style="padding: 10px; color: #5c6370;">Caricamento album...</li>
+      </ul>
     </div>
 
     <!-- ===== VISTA DETTAGLIO (al click su un album) ===== -->
@@ -49,7 +51,7 @@
           <div class="info-row"><span class="label">Artista:</span> <span id="detail-artist"></span></div>
           <div class="info-row"><span class="label">Anno:</span> <span id="detail-year"></span></div>
           <div class="info-row"><span class="label">Tracce:</span> <span id="detail-count"></span></div>
-          <div class="info-row"><span class="label">Media voto:</span> <span id="detail-avg" style="color: #98c379; font-weight: bold;"></span></div>
+          <div class="info-row"><span class="label">Media voto:</span> <span id="detail-avg" style="font-weight: bold;"></span></div>
         </div>
       </div>
 
@@ -72,59 +74,28 @@
   </main>
 
   <script>
-    // 1) Scheda principale "lista" (album | artista | anno | copertina)
-    const ALBUMS_INDEX_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ8L09Wvgg7qSP8mg63623IdLsEFl-yVZoGArjKiC40uQwA6cv0Ljau_4dWkfIPNLgjfmJxd7y7uza4/pub?output=csv";
-
-    // 2) Una riga per ogni scheda album: "Nome uguale alla colonna album": "link CSV"
-    const ALBUM_SHEETS = {
-      // "After Hours": "https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
-    };
-
-    // Dati dimostrativi (usati finché non incolli il link di ALBUMS_INDEX_CSV)
-    const demoAlbums = [
-      {
-        nome: "Good Kid, m.A.A.d City",
-        artista: "Kendrick Lamar",
-        anno: "2012",
-        copertina: "https://via.placeholder.com/300/21252b/61afef?text=GKMC",
-        tracce: [
-          { nome: "Sherane", voto: 8.5 },
-          { nome: "Bitch, Don't Kill My Vibe", voto: 9.5 },
-          { nome: "Money Trees", voto: 10 },
-          { nome: "m.A.A.d city", voto: 9.5 }
-        ]
-      },
-      {
-        nome: "After Hours",
-        artista: "The Weeknd",
-        anno: "2020",
-        copertina: "https://via.placeholder.com/300/21252b/61afef?text=After+Hours",
-        tracce: [
-          { nome: "Alone Again", voto: 8 },
-          { nome: "Blinding Lights", voto: 9.5 },
-          { nome: "Save Your Tears", voto: 8.5 }
-        ]
-      },
-      {
-        nome: "Blonde",
-        artista: "Frank Ocean",
-        anno: "2016",
-        copertina: "https://via.placeholder.com/300/21252b/61afef?text=Blonde",
-        tracce: [
-          { nome: "Nikes", voto: 8.5 },
-          { nome: "Ivy", voto: 9.5 },
-          { nome: "Nights", voto: 10 }
-        ]
-      }
-    ];
+    // UNICO LINK DA INCOLLARE QUI (una volta sola nella vita):
+    // È il link CSV della linguetta "lista" del tuo Google Foglio.
+    const ALBUMS_INDEX_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ8L09Wvgg7qSP8mg63623IdLsEFl-yVZoGArjKiC40uQwA6cv0Ljau_4dWkfIPNLgjfmJxd7y7uza4/pub?gid=0&single=true&output=csv";
 
     let albums = [];
     let activeIndex = 0;
     let sortMode = "album";
 
+    // Scala colori voti (One Dark)
+    function getScoreColor(score) {
+      const n = parseFloat(score);
+      if (isNaN(n)) return "#5c6370";
+      if (n >= 9) return "#61afef";     // Azzurro (Capolavoro)
+      if (n >= 7.5) return "#98c379";   // Verde (Ottimo)
+      if (n >= 6) return "#e5c07b";     // Giallo (Sufficiente/Buono)
+      if (n >= 4.5) return "#d19a66";   // Arancione (Mediocre)
+      return "#e06c75";                 // Rosso (Insufficiente)
+    }
+
     function getAvg(album) {
       const valid = album.tracce.map(t => t.voto).filter(n => !isNaN(n));
-      if (!valid.length) return "N/A";
+      if (!valid.length) return null;
       return (valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2);
     }
 
@@ -141,11 +112,10 @@
     }
 
     async function loadData() {
-      if (!ALBUMS_INDEX_CSV) {
-        albums = demoAlbums;
-        activeIndex = Math.floor(albums.length / 2);
-        renderCoverFlow();
-        renderList();
+      const listEl = document.getElementById("album-list");
+
+      if (!ALBUMS_INDEX_CSV || ALBUMS_INDEX_CSV.startsWith("INCOLLA")) {
+        listEl.innerHTML = "<li style='padding: 10px; color: #e5c07b;'>Incolla il link CSV della scheda <b>lista</b> in ALBUMS_INDEX_CSV.</li>";
         return;
       }
 
@@ -153,12 +123,11 @@
         const idxRes = await fetch(ALBUMS_INDEX_CSV);
         const idxRows = parseCSV(await idxRes.text());
 
-        albums = await Promise.all(idxRows.map(async r => {
-          const nome = r.album;
-          const sheetUrl = ALBUM_SHEETS[nome];
+        albums = await Promise.all(idxRows.filter(r => r.album).map(async r => {
           let tracce = [];
+          const sheetUrl = (r.link_csv || "").trim();
 
-          if (sheetUrl) {
+          if (sheetUrl && sheetUrl.startsWith("http")) {
             try {
               const tRes = await fetch(sheetUrl);
               const tRows = parseCSV(await tRes.text());
@@ -168,11 +137,13 @@
                   nome: t.traccia,
                   voto: parseFloat((t.voto || "").replace(",", "."))
                 }));
-            } catch (e) {}
+            } catch (e) {
+              console.warn("Errore tracce per:", r.album, e);
+            }
           }
 
           return {
-            nome,
+            nome: r.album,
             artista: r.artista || "-",
             anno: r.anno || "-",
             copertina: r.copertina || "https://via.placeholder.com/300/21252b/61afef?text=ALBUM",
@@ -184,8 +155,7 @@
         renderCoverFlow();
         renderList();
       } catch (e) {
-        document.getElementById("album-list").innerHTML =
-          "<li style='padding: 10px; color: #e06c75;'>Errore nel caricamento dei dati da Google Fogli.</li>";
+        listEl.innerHTML = "<li style='padding: 10px; color: #e06c75;'>Errore nel caricamento della scheda lista da Google Fogli.</li>";
       }
     }
 
@@ -236,12 +206,16 @@
       );
 
       sorted.forEach(alb => {
+        const avg = getAvg(alb);
+        const avgText = avg !== null ? `★ ${avg}` : "★ -";
+        const color = avg !== null ? getScoreColor(avg) : "#5c6370";
+
         const li = document.createElement("li");
         li.className = "album-row";
         li.innerHTML = `
           <span class="col-album">${alb.nome}</span>
           <span class="col-artist">${alb.artista}</span>
-          <span class="col-score">★ ${getAvg(alb)}</span>
+          <span class="col-score" style="color: ${color};">${avgText}</span>
         `;
         li.addEventListener("click", () => openDetail(alb));
         listEl.appendChild(li);
@@ -253,21 +227,33 @@
       const detail = document.getElementById("detail-view");
       detail.classList.add("open");
 
+      const avg = getAvg(alb);
+      const avgEl = document.getElementById("detail-avg");
+      avgEl.textContent = avg !== null ? `${avg}/10` : "Nessun voto";
+      avgEl.style.color = avg !== null ? getScoreColor(avg) : "#5c6370";
+
       document.getElementById("detail-cover").src = alb.copertina;
       document.getElementById("detail-title").textContent = alb.nome;
       document.getElementById("detail-artist").textContent = alb.artista;
       document.getElementById("detail-year").textContent = alb.anno;
       document.getElementById("detail-count").textContent = alb.tracce.length;
-      document.getElementById("detail-avg").textContent = `${getAvg(alb)}/10`;
 
       const tbody = document.getElementById("detail-tracks");
-      tbody.innerHTML = alb.tracce.map((t, i) => `
-        <tr>
-          <td style="color: #5c6370; width: 40px;">${String(i + 1).padStart(2, "0")}</td>
-          <td style="color: #e6efff;">${t.nome}</td>
-          <td class="score-col">${isNaN(t.voto) ? "-" : t.voto + "/10"}</td>
-        </tr>
-      `).join("");
+      if (!alb.tracce.length) {
+        tbody.innerHTML = `<tr><td colspan="3" style="color: #5c6370; padding: 12px 6px;">Nessuna canzone trovata. Controlla il link_csv di questo album.</td></tr>`;
+      } else {
+        tbody.innerHTML = alb.tracce.map((t, i) => {
+          const hasScore = !isNaN(t.voto);
+          const color = hasScore ? getScoreColor(t.voto) : "#5c6370";
+          return `
+            <tr>
+              <td style="color: #5c6370; width: 40px;">${String(i + 1).padStart(2, "0")}</td>
+              <td style="color: #e6efff;">${t.nome}</td>
+              <td class="score-col" style="color: ${color};">${hasScore ? t.voto + "/10" : "-"}</td>
+            </tr>
+          `;
+        }).join("");
+      }
 
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
