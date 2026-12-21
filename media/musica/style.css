@@ -1,0 +1,361 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #16181d;
+  color: #abb2bf;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 16px;
+  line-height: 1.55;
+  padding: 35px;
+  overflow-x: hidden;
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+/* Prompt */
+.prompt {
+  margin-bottom: 16px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.user-host {
+  color: #61afef;
+  text-decoration: none;
+}
+
+.command {
+  color: #98c379;
+  text-decoration: none;
+}
+
+.command:hover,
+.user-host:hover {
+  text-decoration: underline;
+}
+
+.section-title {
+  color: #61afef;
+  font-weight: bold;
+  font-size: 16px;
+  border-bottom: 1px dashed rgba(97, 175, 239, 0.5);
+  padding-bottom: 4px;
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ===== COVER FLOW (Carosello in alto) ===== */
+.coverflow-wrapper {
+  position: relative;
+  height: 290px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 20px 0 10px 0;
+  user-select: none;
+}
+
+.cf-item {
+  position: absolute;
+  transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+  cursor: pointer;
+  border: 1px solid #3e4451;
+  background: #21252b;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cf-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cf-item.active {
+  width: 220px;
+  height: 220px;
+  z-index: 10;
+  transform: translateX(0) scale(1);
+  border-color: #61afef;
+  box-shadow: 0 0 25px rgba(97, 175, 239, 0.25);
+}
+
+.cf-item.prev-1 {
+  width: 180px;
+  height: 180px;
+  z-index: 8;
+  transform: translateX(-185px);
+  opacity: 0.85;
+}
+
+.cf-item.next-1 {
+  width: 180px;
+  height: 180px;
+  z-index: 8;
+  transform: translateX(185px);
+  opacity: 0.85;
+}
+
+.cf-item.prev-2 {
+  width: 140px;
+  height: 140px;
+  z-index: 6;
+  transform: translateX(-330px);
+  opacity: 0.6;
+}
+
+.cf-item.next-2 {
+  width: 140px;
+  height: 140px;
+  z-index: 6;
+  transform: translateX(330px);
+  opacity: 0.6;
+}
+
+.cf-item.prev-3 {
+  width: 105px;
+  height: 105px;
+  z-index: 4;
+  transform: translateX(-440px);
+  opacity: 0.35;
+}
+
+.cf-item.next-3 {
+  width: 105px;
+  height: 105px;
+  z-index: 4;
+  transform: translateX(440px);
+  opacity: 0.35;
+}
+
+.cf-item.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.5);
+}
+
+.cf-caption {
+  text-align: center;
+  margin-bottom: 12px;
+  min-height: 24px;
+}
+
+.cf-caption .title {
+  color: #e6efff;
+  font-weight: bold;
+}
+
+.cf-caption .artist {
+  color: #61afef;
+}
+
+.cf-controls {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.cf-btn {
+  background: transparent;
+  border: 1px dashed rgba(97, 175, 239, 0.5);
+  color: #61afef;
+  font-family: inherit;
+  font-size: 14px;
+  padding: 4px 14px;
+  cursor: pointer;
+}
+
+.cf-btn:hover {
+  background: rgba(97, 175, 239, 0.1);
+}
+
+.dashed-divider {
+  border: none;
+  border-top: 1px dashed #3e4451;
+  margin: 25px 0 30px 0;
+}
+
+/* ===== LISTA CON ORDINAMENTO (▸ ALBUM / ▾ ARTISTA) ===== */
+.list-header {
+  display: flex;
+  gap: 40px;
+  margin-bottom: 14px;
+  border-bottom: 1px dashed rgba(97, 175, 239, 0.5);
+  padding-bottom: 6px;
+}
+
+.sort-btn {
+  background: none;
+  border: none;
+  color: #e6efff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+}
+
+.sort-btn:hover,
+.sort-btn.active {
+  color: #61afef;
+}
+
+.album-list {
+  list-style: none;
+}
+
+.album-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 90px;
+  gap: 15px;
+  padding: 8px 10px;
+  border-bottom: 1px dashed #2c313c;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.album-row:hover {
+  background: rgba(97, 175, 239, 0.08);
+}
+
+.album-row .col-album {
+  color: #e6efff;
+  font-weight: bold;
+}
+
+.album-row .col-artist {
+  color: #abb2bf;
+}
+
+.album-row .col-score {
+  color: #98c379;
+  text-align: right;
+  font-weight: bold;
+}
+
+/* ===== DETTAGLIO ALBUM (al click) ===== */
+.detail-view {
+  display: none;
+  margin-top: 10px;
+}
+
+.detail-view.open {
+  display: block;
+}
+
+.back-btn {
+  background: none;
+  border: 1px dashed rgba(97, 175, 239, 0.5);
+  color: #98c379;
+  font-family: inherit;
+  font-size: 15px;
+  padding: 5px 12px;
+  cursor: pointer;
+  margin-bottom: 24px;
+}
+
+.back-btn:hover {
+  background: rgba(152, 195, 121, 0.1);
+}
+
+.detail-top {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+  align-items: flex-start;
+}
+
+.detail-cover {
+  width: 210px;
+  height: 210px;
+  border: 1px solid #61afef;
+  background: #21252b;
+  object-fit: cover;
+}
+
+.detail-info {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detail-title {
+  color: #61afef;
+  font-size: 22px;
+  font-weight: bold;
+  border-bottom: 1px dashed rgba(97, 175, 239, 0.5);
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+}
+
+.info-row .label {
+  color: #e6efff;
+  font-weight: bold;
+  margin-right: 6px;
+}
+
+.track-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.track-table th {
+  text-align: left;
+  color: #61afef;
+  border-bottom: 1px dashed rgba(97, 175, 239, 0.5);
+  padding: 8px 6px;
+}
+
+.track-table td {
+  padding: 8px 6px;
+  border-bottom: 1px dashed #2c313c;
+}
+
+.track-table .score-col {
+  color: #98c379;
+  font-weight: bold;
+  text-align: right;
+  width: 90px;
+}
+
+@media (max-width: 650px) {
+  body {
+    padding: 15px;
+    font-size: 14px;
+  }
+
+  .coverflow-wrapper {
+    height: 210px;
+  }
+
+  .cf-item.active { width: 165px; height: 165px; }
+  .cf-item.prev-1, .cf-item.next-1 { width: 130px; height: 130px; }
+  .cf-item.prev-1 { transform: translateX(-115px); }
+  .cf-item.next-1 { transform: translateX(115px); }
+  .cf-item.prev-2, .cf-item.next-2,
+  .cf-item.prev-3, .cf-item.next-3 { opacity: 0; pointer-events: none; }
+
+  .album-row {
+    grid-template-columns: 1fr 70px;
+  }
+  .album-row .col-artist {
+    display: none;
+  }
+}

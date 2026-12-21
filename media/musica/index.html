@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>fabio@fabio2110-it:~/media/musica</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="container">
+
+    <div class="prompt">
+      <a href="../../index.html" class="user-host">fabio@fabio2110-it</a>:~/media/musica$&nbsp;<span class="command">cat albums.db</span>
+    </div>
+
+    <!-- ===== VISTA PRINCIPALE (COVER FLOW + LISTA) ===== -->
+    <div id="main-view">
+      <div class="section-title">Album</div>
+
+      <div class="coverflow-wrapper" id="coverflow"></div>
+
+      <div class="cf-caption" id="cf-caption"></div>
+      <div class="cf-controls">
+        <button class="cf-btn" id="prev-btn">&lt; prev</button>
+        <button class="cf-btn" id="open-active-btn">apri album</button>
+        <button class="cf-btn" id="next-btn">next &gt;</button>
+      </div>
+
+      <hr class="dashed-divider">
+
+      <div class="section-title">Lista</div>
+      <div class="list-header">
+        <button class="sort-btn active" id="sort-album">▸ ALBUM</button>
+        <button class="sort-btn" id="sort-artist">▾ ARTISTA</button>
+      </div>
+
+      <ul class="album-list" id="album-list"></ul>
+    </div>
+
+    <!-- ===== VISTA DETTAGLIO (al click su un album) ===== -->
+    <div class="detail-view" id="detail-view">
+      <button class="back-btn" id="back-btn">← cd .. (torna agli album)</button>
+
+      <div class="detail-top">
+        <img id="detail-cover" class="detail-cover" src="" alt="Copertina album">
+        <div class="detail-info">
+          <div class="detail-title" id="detail-title"></div>
+          <div class="info-row"><span class="label">Artista:</span> <span id="detail-artist"></span></div>
+          <div class="info-row"><span class="label">Anno:</span> <span id="detail-year"></span></div>
+          <div class="info-row"><span class="label">Tracce:</span> <span id="detail-count"></span></div>
+          <div class="info-row"><span class="label">Media voto:</span> <span id="detail-avg" style="color: #98c379; font-weight: bold;"></span></div>
+        </div>
+      </div>
+
+      <table class="track-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Canzone</th>
+            <th style="text-align: right;">Voto</th>
+          </tr>
+        </thead>
+        <tbody id="detail-tracks"></tbody>
+      </table>
+    </div>
+
+    <div class="prompt" style="margin-top: 35px;">
+      <span class="user-host">fabio@fabio2110-it</span>:~/media/musica$&nbsp;<a href="../../index.html" class="command">cd ~</a>
+    </div>
+
+  </main>
+
+  <script>
+    // INCOLLA QUI IL LINK CSV DEL TUO GOOGLE FOGLIO
+    // Colonne richieste: album | artista | anno | copertina | traccia | voto
+    const SHEET_CSV_URL = "";
+
+    // Dati dimostrativi (usati finché non incolli il link del Google Foglio)
+    const demoAlbums = [
+      {
+        nome: "Good Kid, m.A.A.d City",
+        artista: "Kendrick Lamar",
+        anno: "2012",
+        copertina: "https://via.placeholder.com/300/21252b/61afef?text=GKMC",
+        tracce: [
+          { nome: "Sherane", voto: 8.5 },
+          { nome: "Bitch, Don't Kill My Vibe", voto: 9.5 },
+          { nome: "Money Trees", voto: 10 },
+          { nome: "m.A.A.d city", voto: 9.5 }
+        ]
+      },
+      {
+        nome: "Random Access Memories",
+        artista: "Daft Punk",
+        anno: "2013",
+        copertina: "https://via.placeholder.com/300/21252b/61afef?text=RAM",
+        tracce: [
+          { nome: "Give Life Back to Music", voto: 9 },
+          { nome: "Instant Crush", voto: 10 },
+          { nome: "Get Lucky", voto: 8.5 }
+        ]
+      },
+      {
+        nome: "After Hours",
+        artista: "The Weeknd",
+        anno: "2020",
+        copertina: "https://via.placeholder.com/300/21252b/61afef?text=After+Hours",
+        tracce: [
+          { nome: "Alone Again", voto: 8 },
+          { nome: "Blinding Lights", voto: 9 },
+          { nome: "Save Your Tears", voto: 8.5 }
+        ]
+      },
+      {
+        nome: "Graduation",
+        artista: "Kanye West",
+        anno: "2007",
+        copertina: "https://via.placeholder.com/300/21252b/61afef?text=Graduation",
+        tracce: [
+          { nome: "Good Morning", voto: 9 },
+          { nome: "Stronger", voto: 9.5 },
+          { nome: "Flashing Lights", voto: 10 }
+        ]
+      },
+      {
+        nome: "Blonde",
+        artista: "Frank Ocean",
+        anno: "2016",
+        copertina: "https://via.placeholder.com/300/21252b/61afef?text=Blonde",
+        tracce: [
+          { nome: "Nikes", voto: 8.5 },
+          { nome: "Ivy", voto: 9.5 },
+          { nome: "Nights", voto: 10 }
+        ]
+      }
+    ];
+
+    let albums = [];
+    let activeIndex = 0;
+    let sortMode = "album"; // "album" | "artist"
+
+    function getAvg(album) {
+      const valid = album.tracce.map(t => t.voto).filter(n => !isNaN(n));
+      if (!valid.length) return "N/A";
+      return (valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2);
+    }
+
+    function parseCSV(text) {
+      const rows = text.trim().split(/\r?\n/);
+      const headers = rows.shift().split(",").map(h => h.trim().toLowerCase());
+      return rows.map(row => {
+        const vals = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(v => v.replace(/^"|"$/g, "").trim());
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = vals[i] || "");
+        return obj;
+      });
+    }
+
+    async function loadData() {
+      if (!SHEET_CSV_URL) {
+        albums = demoAlbums;
+      } else {
+        try {
+          const res = await fetch(SHEET_CSV_URL);
+          const rows = parseCSV(await res.text());
+          const map = {};
+          rows.forEach(r => {
+            if (!r.album || !r.traccia) return;
+            const key = `${r.album}__${r.artista}`;
+            if (!map[key]) {
+              map[key] = {
+                nome: r.album,
+                artista: r.artista,
+                anno: r.anno || "-",
+                copertina: r.copertina || "https://via.placeholder.com/300/21252b/61afef?text=ALBUM",
+                tracce: []
+              };
+            }
+            map[key].tracce.push({
+              nome: r.traccia,
+              voto: parseFloat((r.voto || "").replace(",", "."))
+            });
+          });
+          albums = Object.values(map);
+        } catch (e) {
+          albums = demoAlbums;
+        }
+      }
+
+      activeIndex = Math.floor(albums.length / 2);
+      renderCoverFlow();
+      renderList();
+    }
+
+    function renderCoverFlow() {
+      const cf = document.getElementById("coverflow");
+      cf.innerHTML = "";
+
+      albums.forEach((alb, idx) => {
+        const el = document.createElement("div");
+        const diff = idx - activeIndex;
+        let cls = "cf-item ";
+        if (diff === 0) cls += "active";
+        else if (diff === -1) cls += "prev-1";
+        else if (diff === 1) cls += "next-1";
+        else if (diff === -2) cls += "prev-2";
+        else if (diff === 2) cls += "next-2";
+        else if (diff === -3) cls += "prev-3";
+        else if (diff === 3) cls += "next-3";
+        else cls += "hidden";
+
+        el.className = cls;
+        el.innerHTML = `<img src="${alb.copertina}" alt="${alb.nome}">`;
+        el.addEventListener("click", () => {
+          if (idx === activeIndex) openDetail(alb);
+          else {
+            activeIndex = idx;
+            renderCoverFlow();
+          }
+        });
+        cf.appendChild(el);
+      });
+
+      const current = albums[activeIndex];
+      if (current) {
+        document.getElementById("cf-caption").innerHTML =
+          `<span class="title">${current.nome}</span> — <span class="artist">${current.artista}</span>`;
+      }
+    }
+
+    function renderList() {
+      const listEl = document.getElementById("album-list");
+      listEl.innerHTML = "";
+
+      const sorted = [...albums].sort((a, b) =>
+        sortMode === "album"
+          ? a.nome.localeCompare(b.nome)
+          : a.artista.localeCompare(b.artista)
+      );
+
+      sorted.forEach(alb => {
+        const li = document.createElement("li");
+        li.className = "album-row";
+        li.innerHTML = `
+          <span class="col-album">${alb.nome}</span>
+          <span class="col-artist">${alb.artista}</span>
+          <span class="col-score">★ ${getAvg(alb)}</span>
+        `;
+        li.addEventListener("click", () => openDetail(alb));
+        listEl.appendChild(li);
+      });
+    }
+
+    function openDetail(alb) {
+      document.getElementById("main-view").style.display = "none";
+      const detail = document.getElementById("detail-view");
+      detail.classList.add("open");
+
+      document.getElementById("detail-cover").src = alb.copertina;
+      document.getElementById("detail-title").textContent = alb.nome;
+      document.getElementById("detail-artist").textContent = alb.artista;
+      document.getElementById("detail-year").textContent = alb.anno;
+      document.getElementById("detail-count").textContent = alb.tracce.length;
+      document.getElementById("detail-avg").textContent = `${getAvg(alb)}/10`;
+
+      const tbody = document.getElementById("detail-tracks");
+      tbody.innerHTML = alb.tracce.map((t, i) => `
+        <tr>
+          <td style="color: #5c6370; width: 40px;">${String(i + 1).padStart(2, "0")}</td>
+          <td style="color: #e6efff;">${t.nome}</td>
+          <td class="score-col">${isNaN(t.voto) ? "-" : t.voto + "/10"}</td>
+        </tr>
+      `).join("");
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("back-btn").addEventListener("click", () => {
+      document.getElementById("detail-view").classList.remove("open");
+      document.getElementById("main-view").style.display = "block";
+    });
+
+    document.getElementById("prev-btn").addEventListener("click", () => {
+      if (activeIndex > 0) {
+        activeIndex--;
+        renderCoverFlow();
+      }
+    });
+
+    document.getElementById("next-btn").addEventListener("click", () => {
+      if (activeIndex < albums.length - 1) {
+        activeIndex++;
+        renderCoverFlow();
+      }
+    });
+
+    document.getElementById("open-active-btn").addEventListener("click", () => {
+      if (albums[activeIndex]) openDetail(albums[activeIndex]);
+    });
+
+    document.getElementById("sort-album").addEventListener("click", () => {
+      sortMode = "album";
+      document.getElementById("sort-album").classList.add("active");
+      document.getElementById("sort-artist").classList.remove("active");
+      renderList();
+    });
+
+    document.getElementById("sort-artist").addEventListener("click", () => {
+      sortMode = "artist";
+      document.getElementById("sort-artist").classList.add("active");
+      document.getElementById("sort-album").classList.remove("active");
+      renderList();
+    });
+
+    loadData();
+  </script>
+
+</body>
+</html>
