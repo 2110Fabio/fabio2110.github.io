@@ -23,7 +23,7 @@
       <div class="cf-caption" id="cf-caption"></div>
       <div class="cf-controls">
         <button class="cf-btn" id="prev-btn">&lt; prev</button>
-        <button class="cf-btn" id="open-active-btn">apri album</button>
+        <button class="cf-btn" id="open-active-btn">apri</button>
         <button class="cf-btn" id="next-btn">next &gt;</button>
       </div>
 
@@ -31,18 +31,19 @@
 
       <div class="section-title">Lista</div>
       <div class="list-header">
-        <button class="sort-btn active" id="sort-album">▸ ALBUM</button>
-        <button class="sort-btn" id="sort-artist">▾ ARTISTA</button>
+        <button class="sort-btn active" id="sort-album">▾ ALBUM</button>
+        <button class="sort-btn" id="sort-artist">▸ ARTISTA</button>
+        <button class="sort-btn" id="sort-rating">▸ RATING</button>
       </div>
 
       <ul class="album-list" id="album-list">
-        <li style="padding: 10px; color: #5c6370;">Caricamento album...</li>
+        <li style="padding: 8px 4px; color: #5c6370;">Caricamento album...</li>
       </ul>
     </div>
 
-    <!-- ===== VISTA DETTAGLIO (al click su un album) ===== -->
+    <!-- ===== VISTA DETTAGLIO ===== -->
     <div class="detail-view" id="detail-view">
-      <button class="back-btn" id="back-btn">← cd .. (torna agli album)</button>
+      <button class="back-btn" id="back-btn">← cd ..</button>
 
       <div class="detail-top">
         <img id="detail-cover" class="detail-cover" src="" alt="Copertina album">
@@ -58,7 +59,7 @@
       <table class="track-table">
         <thead>
           <tr>
-            <th>#</th>
+            <th style="width: 45px;">#</th>
             <th>Canzone</th>
             <th style="text-align: right;">Voto</th>
           </tr>
@@ -81,9 +82,8 @@
 
     let albums = [];
     let activeIndex = 0;
-    let sortMode = "album";
+    let sortMode = "album"; // "album" | "artist" | "rating"
 
-    // Scala colori voti (One Dark)
     function getScoreColor(score) {
       const n = parseFloat(score);
       if (isNaN(n)) return "#5c6370";
@@ -97,7 +97,7 @@
     function getAvg(album) {
       const valid = album.tracce.map(t => t.voto).filter(n => !isNaN(n));
       if (!valid.length) return null;
-      return (valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2);
+      return valid.reduce((a, b) => a + b, 0) / valid.length;
     }
 
     function parseCSV(text) {
@@ -116,7 +116,7 @@
       const listEl = document.getElementById("album-list");
 
       if (!ALBUMS_INDEX_CSV || ALBUMS_INDEX_CSV.startsWith("INCOLLA")) {
-        listEl.innerHTML = "<li style='padding: 10px; color: #e5c07b;'>Incolla il link CSV della scheda <b>lista</b> in ALBUMS_INDEX_CSV.</li>";
+        listEl.innerHTML = "<li style='padding: 8px 4px; color: #e5c07b;'>Incolla il link CSV della scheda lista in ALBUMS_INDEX_CSV.</li>";
         return;
       }
 
@@ -156,7 +156,7 @@
         renderCoverFlow();
         renderList();
       } catch (e) {
-        listEl.innerHTML = "<li style='padding: 10px; color: #e06c75;'>Errore nel caricamento della scheda lista da Google Fogli.</li>";
+        listEl.innerHTML = "<li style='padding: 8px 4px; color: #e06c75;'>Errore nel caricamento della scheda lista da Google Fogli.</li>";
       }
     }
 
@@ -196,19 +196,36 @@
       }
     }
 
+    function updateSortButtons() {
+      const btnAlbum = document.getElementById("sort-album");
+      const btnArtist = document.getElementById("sort-artist");
+      const btnRating = document.getElementById("sort-rating");
+
+      btnAlbum.textContent = (sortMode === "album" ? "▾ " : "▸ ") + "ALBUM";
+      btnArtist.textContent = (sortMode === "artist" ? "▾ " : "▸ ") + "ARTISTA";
+      btnRating.textContent = (sortMode === "rating" ? "▾ " : "▸ ") + "RATING";
+
+      btnAlbum.classList.toggle("active", sortMode === "album");
+      btnArtist.classList.toggle("active", sortMode === "artist");
+      btnRating.classList.toggle("active", sortMode === "rating");
+    }
+
     function renderList() {
       const listEl = document.getElementById("album-list");
       listEl.innerHTML = "";
+      updateSortButtons();
 
-      const sorted = [...albums].sort((a, b) =>
-        sortMode === "album"
-          ? a.nome.localeCompare(b.nome)
-          : a.artista.localeCompare(b.artista)
-      );
+      const sorted = [...albums].sort((a, b) => {
+        if (sortMode === "album") return a.nome.localeCompare(b.nome);
+        if (sortMode === "artist") return a.artista.localeCompare(b.artista);
+        const avgA = getAvg(a) ?? -1;
+        const avgB = getAvg(b) ?? -1;
+        return avgB - avgA; // Dal voto più alto al più basso
+      });
 
       sorted.forEach(alb => {
         const avg = getAvg(alb);
-        const avgText = avg !== null ? `★ ${avg}` : "★ -";
+        const avgText = avg !== null ? `★ ${avg.toFixed(2)}` : "★ -";
         const color = avg !== null ? getScoreColor(avg) : "#5c6370";
 
         const li = document.createElement("li");
@@ -230,7 +247,7 @@
 
       const avg = getAvg(alb);
       const avgEl = document.getElementById("detail-avg");
-      avgEl.textContent = avg !== null ? `${avg}/10` : "Nessun voto";
+      avgEl.textContent = avg !== null ? `${avg.toFixed(2)}/10` : "Nessun voto";
       avgEl.style.color = avg !== null ? getScoreColor(avg) : "#5c6370";
 
       document.getElementById("detail-cover").src = alb.copertina;
@@ -241,14 +258,14 @@
 
       const tbody = document.getElementById("detail-tracks");
       if (!alb.tracce.length) {
-        tbody.innerHTML = `<tr><td colspan="3" style="color: #5c6370; padding: 12px 6px;">Nessuna canzone trovata. Controlla il link_csv di questo album.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" style="color: #5c6370; padding: 10px 4px;">Nessuna canzone trovata. Controlla il link_csv di questo album.</td></tr>`;
       } else {
         tbody.innerHTML = alb.tracce.map((t, i) => {
           const hasScore = !isNaN(t.voto);
           const color = hasScore ? getScoreColor(t.voto) : "#5c6370";
           return `
             <tr>
-              <td style="color: #5c6370; width: 40px;">${String(i + 1).padStart(2, "0")}</td>
+              <td style="color: #5c6370;">${String(i + 1).padStart(2, "0")}</td>
               <td style="color: #e6efff;">${t.nome}</td>
               <td class="score-col" style="color: ${color};">${hasScore ? t.voto + "/10" : "-"}</td>
             </tr>
@@ -278,15 +295,16 @@
 
     document.getElementById("sort-album").addEventListener("click", () => {
       sortMode = "album";
-      document.getElementById("sort-album").classList.add("active");
-      document.getElementById("sort-artist").classList.remove("active");
       renderList();
     });
 
     document.getElementById("sort-artist").addEventListener("click", () => {
       sortMode = "artist";
-      document.getElementById("sort-artist").classList.add("active");
-      document.getElementById("sort-album").classList.remove("active");
+      renderList();
+    });
+
+    document.getElementById("sort-rating").addEventListener("click", () => {
+      sortMode = "rating";
       renderList();
     });
 
