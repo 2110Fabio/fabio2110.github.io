@@ -74,9 +74,8 @@
   </main>
 
   <script>
-    // UNICO LINK DA INCOLLARE QUI (una volta sola nella vita):
-    // È il link CSV della linguetta "lista" del tuo Google Foglio.
-    const ALBUMS_INDEX_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ8L09Wvgg7qSP8mg63623IdLsEFl-yVZoGArjKiC40uQwA6cv0Ljau_4dWkfIPNLgjfmJxd7y7uza4/pub?gid=0&single=true&output=csv";
+    // INCOLLA QUI L'URL "/exec" DELLA TUA APP WEB DI GOOGLE APPS SCRIPT
+    const API_URL = "https://script.google.com/macros/s/AKfycbxGq0fYrfvnaYsF-9T5gyGiByQrDi476Sj1rkKJAgKp69PL_8ULQlrLwfU-6RXZ8JDH0g/exec";
 
     let albums = [];
     let activeIndex = 0;
@@ -94,68 +93,30 @@
     }
 
     function getAvg(album) {
-      const valid = album.tracce.map(t => t.voto).filter(n => !isNaN(n));
+      const valid = (album.tracce || [])
+        .map(t => parseFloat(String(t.voto).replace(",", ".")))
+        .filter(n => !isNaN(n));
       if (!valid.length) return null;
       return (valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2);
-    }
-
-    function parseCSV(text) {
-      const rows = text.trim().split(/\r?\n/);
-      if (rows.length < 2) return [];
-      const headers = rows.shift().split(",").map(h => h.trim().toLowerCase());
-      return rows.map(row => {
-        const vals = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(v => v.replace(/^"|"$/g, "").trim());
-        const obj = {};
-        headers.forEach((h, i) => obj[h] = vals[i] || "");
-        return obj;
-      });
     }
 
     async function loadData() {
       const listEl = document.getElementById("album-list");
 
-      if (!ALBUMS_INDEX_CSV || ALBUMS_INDEX_CSV.startsWith("INCOLLA")) {
-        listEl.innerHTML = "<li style='padding: 10px; color: #e5c07b;'>Incolla il link CSV della scheda <b>lista</b> in ALBUMS_INDEX_CSV.</li>";
+      if (!API_URL || API_URL.startsWith("INCOLLA")) {
+        listEl.innerHTML = "<li style='padding: 10px; color: #e5c07b;'>Incolla l'URL <b>/exec</b> di Google Apps Script in API_URL.</li>";
         return;
       }
 
       try {
-        const idxRes = await fetch(ALBUMS_INDEX_CSV);
-        const idxRows = parseCSV(await idxRes.text());
-
-        albums = await Promise.all(idxRows.filter(r => r.album).map(async r => {
-          let tracce = [];
-          const sheetUrl = (r.link_csv || "").trim();
-
-          if (sheetUrl && sheetUrl.startsWith("http")) {
-            try {
-              const tRes = await fetch(sheetUrl);
-              const tRows = parseCSV(await tRes.text());
-              tracce = tRows
-                .filter(t => t.traccia)
-                .map(t => ({
-                  nome: t.traccia,
-                  voto: parseFloat((t.voto || "").replace(",", "."))
-                }));
-            } catch (e) {
-              console.warn("Errore tracce per:", r.album, e);
-            }
-          }
-
-          return {
-            nome: r.album,
-            artista: r.artista || "-",
-            anno: r.anno || "-",
-            copertina: r.copertina || "https://via.placeholder.com/300/21252b/61afef?text=ALBUM",
-            tracce
-          };
-        }));
+        const res = await fetch(API_URL);
+        albums = await res.json();
 
         activeIndex = Math.floor(albums.length / 2);
         renderCoverFlow();
         renderList();
       } catch (e) {
-        listEl.innerHTML = "<li style='padding: 10px; color: #e06c75;'>Errore nel caricamento della scheda lista da Google Fogli.</li>";
+        listEl.innerHTML = "<li style='padding: 10px; color: #e06c75;'>Errore nel caricamento dei dati dall'API.</li>";
       }
     }
 
@@ -176,8 +137,9 @@
         else if (diff === 3) cls += "next-3";
         else cls += "hidden";
 
+        const coverUrl = alb.copertina || "https://via.placeholder.com/300/21252b/61afef?text=ALBUM";
         el.className = cls;
-        el.innerHTML = `<img src="${alb.copertina}" alt="${alb.nome}">`;
+        el.innerHTML = `<img src="${coverUrl}" alt="${alb.nome}">`;
         el.addEventListener("click", () => {
           if (idx === activeIndex) openDetail(alb);
           else {
@@ -232,24 +194,26 @@
       avgEl.textContent = avg !== null ? `${avg}/10` : "Nessun voto";
       avgEl.style.color = avg !== null ? getScoreColor(avg) : "#5c6370";
 
-      document.getElementById("detail-cover").src = alb.copertina;
+      const tracce = alb.tracce || [];
+      document.getElementById("detail-cover").src = alb.copertina || "https://via.placeholder.com/300/21252b/61afef?text=ALBUM";
       document.getElementById("detail-title").textContent = alb.nome;
       document.getElementById("detail-artist").textContent = alb.artista;
       document.getElementById("detail-year").textContent = alb.anno;
-      document.getElementById("detail-count").textContent = alb.tracce.length;
+      document.getElementById("detail-count").textContent = tracce.length;
 
       const tbody = document.getElementById("detail-tracks");
-      if (!alb.tracce.length) {
-        tbody.innerHTML = `<tr><td colspan="3" style="color: #5c6370; padding: 12px 6px;">Nessuna canzone trovata. Controlla il link_csv di questo album.</td></tr>`;
+      if (!tracce.length) {
+        tbody.innerHTML = `<tr><td colspan="3" style="color: #5c6370; padding: 12px 6px;">Nessuna canzone inserita per questo album.</td></tr>`;
       } else {
-        tbody.innerHTML = alb.tracce.map((t, i) => {
-          const hasScore = !isNaN(t.voto);
-          const color = hasScore ? getScoreColor(t.voto) : "#5c6370";
+        tbody.innerHTML = tracce.map((t, i) => {
+          const scoreNum = parseFloat(String(t.voto).replace(",", "."));
+          const hasScore = !isNaN(scoreNum);
+          const color = hasScore ? getScoreColor(scoreNum) : "#5c6370";
           return `
             <tr>
               <td style="color: #5c6370; width: 40px;">${String(i + 1).padStart(2, "0")}</td>
               <td style="color: #e6efff;">${t.nome}</td>
-              <td class="score-col" style="color: ${color};">${hasScore ? t.voto + "/10" : "-"}</td>
+              <td class="score-col" style="color: ${color};">${hasScore ? scoreNum + "/10" : "-"}</td>
             </tr>
           `;
         }).join("");
