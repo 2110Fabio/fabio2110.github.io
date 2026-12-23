@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>fabio@fabio2110-it:~/wishlist</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="container">
+
+    <div class="prompt">
+      <a href="../index.html" class="user-host">fabio@fabio2110-it</a>:~/wishlist$&nbsp;<span class="command">tree -h</span>
+    </div>
+
+    <div class="summary-bar" id="summary-bar">
+      <span>Cartelle: <span class="val" id="total-folders">-</span></span>
+      <span>Prodotti: <span class="val" id="total-items">-</span></span>
+      <span>Totale stimato: <span class="val" id="total-price">-</span></span>
+    </div>
+
+    <div id="wishlist-root">
+      <div style="color: #5c6370;">Caricamento wishlist...</div>
+    </div>
+
+    <div class="prompt" style="margin-top: 35px;">
+      <span class="user-host">fabio@fabio2110-it</span>:~/wishlist$&nbsp;<a href="../index.html" class="command">cd ~</a>
+    </div>
+
+  </main>
+
+  <script>
+    // INCOLLA QUI IL LINK CSV DEL TUO GOOGLE FOGLIO WISHLIST
+    // Colonne: cartella | nome | prezzo | priorita | link
+    const WISHLIST_CSV_URL = "INCOLLA_QUI_IL_TUO_LINK_CSV";
+
+    function parseCSV(text) {
+      const rows = text.trim().split(/\r?\n/);
+      if (rows.length < 2) return [];
+      const headers = rows.shift().split(",").map(h => h.trim().toLowerCase());
+      return rows.map(row => {
+        const vals = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(v => v.replace(/^"|"$/g, "").trim());
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = vals[i] || "");
+        return obj;
+      });
+    }
+
+    function parsePrice(str) {
+      if (!str) return 0;
+      const cleaned = str.replace(/[^\d.,-]/g, "").replace(",", ".");
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function formatEuro(num) {
+      return `€ ${num.toFixed(2).replace(".", ",")}`;
+    }
+
+    function getPrioClass(prio) {
+      const p = (prio || "").toLowerCase();
+      if (p.includes("alt")) return "prio-alta";
+      if (p.includes("med")) return "prio-media";
+      return "prio-bassa";
+    }
+
+    async function loadWishlist() {
+      const root = document.getElementById("wishlist-root");
+
+      if (!WISHLIST_CSV_URL || WISHLIST_CSV_URL.startsWith("INCOLLA")) {
+        root.innerHTML = `<div style="color: #e5c07b;">Incolla il link CSV del tuo foglio in WISHLIST_CSV_URL.</div>`;
+        return;
+      }
+
+      try {
+        const res = await fetch(WISHLIST_CSV_URL);
+        const rows = parseCSV(await res.text());
+
+        const folders = {};
+        let totalItems = 0;
+        let grandTotal = 0;
+
+        rows.forEach(r => {
+          if (!r.nome) return;
+          const folderName = r.cartella ? r.cartella.trim() : "Altro";
+          const price = parsePrice(r.prezzo);
+
+          if (!folders[folderName]) folders[folderName] = [];
+          folders[folderName].push({
+            nome: r.nome,
+            prezzo: price,
+            hasPrice: r.prezzo !== "",
+            priorita: r.priorita || "",
+            link: r.link || ""
+          });
+
+          totalItems++;
+          grandTotal += price;
+        });
+
+        const folderNames = Object.keys(folders);
+        document.getElementById("total-folders").textContent = folderNames.length;
+        document.getElementById("total-items").textContent = totalItems;
+        document.getElementById("total-price").textContent = formatEuro(grandTotal);
+
+        root.innerHTML = "";
+
+        folderNames.forEach(name => {
+          const items = folders[name];
+          const folderSum = items.reduce((acc, it) => acc + it.prezzo, 0);
+
+          const block = document.createElement("div");
+          block.className = "folder-block";
+
+          const header = document.createElement("div");
+          header.className = "folder-header";
+          header.innerHTML = `
+            <span class="folder-title">▾ ${name}/</span>
+            <span class="folder-meta">${items.length} item · <span class="folder-total">${formatEuro(folderSum)}</span></span>
+          `;
+
+          const ul = document.createElement("ul");
+          ul.className = "item-list";
+
+          items.forEach(it => {
+            const li = document.createElement("li");
+            li.className = "item-row";
+
+            const nameHtml = it.link && it.link.startsWith("http")
+              ? `<a href="${it.link}" target="_blank" rel="noopener noreferrer">${it.nome}</a>`
+              : it.nome;
+
+            li.innerHTML = `
+              <span class="item-name">${nameHtml}</span>
+              <span class="item-prio ${getPrioClass(it.priorita)}">${it.priorita ? it.priorita.toUpperCase() : "-"}</span>
+              <span class="item-price">${it.hasPrice ? formatEuro(it.prezzo) : "-"}</span>
+            `;
+            ul.appendChild(li);
+          });
+
+          // Click sulla cartella per aprire/chiudere
+          header.addEventListener("click", () => {
+            const isClosed = ul.classList.toggle("collapsed");
+            header.querySelector(".folder-title").textContent = `${isClosed ? "▸" : "▾"} ${name}/`;
+          });
+
+          block.appendChild(header);
+          block.appendChild(ul);
+          root.appendChild(block);
+        });
+      } catch (e) {
+        root.innerHTML = `<div style="color: #e06c75;">Errore nel caricamento della wishlist da Google Fogli.</div>`;
+      }
+    }
+
+    loadWishlist();
+  </script>
+
+</body>
+</html>

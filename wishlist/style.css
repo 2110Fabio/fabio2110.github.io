@@ -1,0 +1,157 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #16181d;
+  color: #abb2bf;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 16px;
+  line-height: 1.55;
+  padding: 35px;
+  overflow-x: hidden;
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.prompt {
+  margin-bottom: 18px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.user-host {
+  color: #61afef;
+  text-decoration: none;
+}
+
+.command {
+  color: #98c379;
+  text-decoration: none;
+}
+
+.user-host:hover,
+.command:hover {
+  text-decoration: underline;
+}
+
+/* Barra riepilogo minimale */
+.summary-bar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding-bottom: 10px;
+  margin-bottom: 24px;
+  border-bottom: 1px dashed rgba(97, 175, 239, 0.45);
+  font-size: 15px;
+}
+
+.summary-bar .val {
+  color: #98c379;
+  font-weight: bold;
+}
+
+/* Cartella (categoria) */
+.folder-block {
+  margin-bottom: 28px;
+}
+
+.folder-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: #61afef;
+  font-weight: bold;
+  font-size: 16px;
+  border-bottom: 1px dashed rgba(97, 175, 239, 0.5);
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.folder-header:hover {
+  color: #e6efff;
+}
+
+.folder-meta {
+  color: #5c6370;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+.folder-meta .folder-total {
+  color: #abb2bf;
+  font-weight: bold;
+}
+
+/* Lista prodotti */
+.item-list {
+  list-style: none;
+}
+
+.item-list.collapsed {
+  display: none;
+}
+
+.item-row {
+  display: grid;
+  grid-template-columns: 1fr 110px 110px;
+  gap: 15px;
+  padding: 6px 4px;
+  border-bottom: 1px dashed #2c313c;
+  align-items: center;
+}
+
+.item-name {
+  color: #e6efff;
+}
+
+.item-name a {
+  color: #e6efff;
+  text-decoration: none;
+}
+
+.item-name a:hover {
+  color: #61afef;
+  text-decoration: underline;
+}
+
+.item-prio {
+  text-align: center;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.prio-alta { color: #e06c75; }
+.prio-media { color: #e5c07b; }
+.prio-bassa { color: #5c6370; }
+
+.item-price {
+  text-align: right;
+  color: #98c379;
+  font-weight: bold;
+}
+
+@media (max-width: 650px) {
+  body {
+    padding: 15px;
+    font-size: 14px;
+  }
+
+  .item-row {
+    grid-template-columns: 1fr 85px;
+  }
+
+  .item-prio {
+    display: none;
+  }
+}
