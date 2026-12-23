@@ -11,18 +11,38 @@
   <main class="container">
 
     <div class="prompt">
-      <a href="../index.html" class="user-host">fabio@fabio2110-it</a>:~/wishlist$&nbsp;<span class="command">tree -h</span>
+      <a href="../index.html" class="user-host">fabio@fabio2110-it</a>:~/wishlist$&nbsp;<span class="command">cat wishlist.csv</span>
     </div>
 
-    <div class="summary-bar" id="summary-bar">
-      <span>Cartelle: <span class="val" id="total-folders">-</span></span>
-      <span>Prodotti: <span class="val" id="total-items">-</span></span>
-      <span>Totale stimato: <span class="val" id="total-price">-</span></span>
+    <div class="top-bar">
+      <div class="summary">
+        <span>Categorie: <span class="val" id="total-cats">-</span></span>
+        <span>Prodotti: <span class="val" id="total-items">-</span></span>
+        <span>Totale: <span class="val" id="total-price">-</span></span>
+      </div>
+
+      <input
+        type="text"
+        id="search-input"
+        class="search-box"
+        placeholder="grep per nome..."
+        autocomplete="off"
+      >
     </div>
 
-    <div id="wishlist-root">
-      <div style="color: #5c6370;">Caricamento wishlist...</div>
-    </div>
+    <table class="wish-table">
+      <thead>
+        <tr>
+          <th class="col-cat active" data-sort="categoria">categoria ▾</th>
+          <th class="col-name" data-sort="nome">nome</th>
+          <th class="col-prio" data-sort="priorita">priorità</th>
+          <th class="col-price" data-sort="prezzo">prezzo</th>
+        </tr>
+      </thead>
+      <tbody id="wishlist-body">
+        <tr><td colspan="4" class="empty-msg">Caricamento wishlist...</td></tr>
+      </tbody>
+    </table>
 
     <div class="prompt" style="margin-top: 35px;">
       <span class="user-host">fabio@fabio2110-it</span>:~/wishlist$&nbsp;<a href="../index.html" class="command">cd ~</a>
@@ -32,8 +52,13 @@
 
   <script>
     // INCOLLA QUI IL LINK CSV DEL TUO GOOGLE FOGLIO WISHLIST
-    // Colonne: cartella | nome | prezzo | priorita | link
-    const WISHLIST_CSV_URL = "INCOLLA_QUI_IL_TUO_LINK_CSV";
+    // Colonne: categoria | nome | prezzo | priorita | link
+    const WISHLIST_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTyEEbnWKkAI7TUptzg-DQwuAK99ODrt2HeauB9VGs_wIcwMjqxhCyO9ZJebsq_GL42FmfO96iWfg3B/pub?output=csv";
+
+    let items = [];
+    let sortKey = "categoria"; // "categoria" | "nome" | "priorita" | "prezzo"
+    let sortDir = "asc";       // "asc" | "desc"
+    let searchQuery = "";
 
     function parseCSV(text) {
       const rows = text.trim().split(/\r?\n/);
@@ -58,6 +83,14 @@
       return `€ ${num.toFixed(2).replace(".", ",")}`;
     }
 
+    function getPrioWeight(prio) {
+      const p = (prio || "").toLowerCase();
+      if (p.includes("alt")) return 3;
+      if (p.includes("med")) return 2;
+      if (p.includes("bas")) return 1;
+      return 0;
+    }
+
     function getPrioClass(prio) {
       const p = (prio || "").toLowerCase();
       if (p.includes("alt")) return "prio-alta";
@@ -65,11 +98,73 @@
       return "prio-bassa";
     }
 
+    function updateHeaders() {
+      document.querySelectorAll(".wish-table th").forEach(th => {
+        const key = th.dataset.sort;
+        const baseLabel = key === "priorita" ? "priorità" : key;
+        if (key === sortKey) {
+          th.classList.add("active");
+          th.textContent = `${baseLabel} ${sortDir === "asc" ? "▾" : "▴"}`;
+        } else {
+          th.classList.remove("active");
+          th.textContent = baseLabel;
+        }
+      });
+    }
+
+    function render() {
+      const tbody = document.getElementById("wishlist-body");
+      updateHeaders();
+
+      const filtered = items.filter(it =>
+        it.nome.toLowerCase().includes(searchQuery)
+      );
+
+      const sorted = [...filtered].sort((a, b) => {
+        let res = 0;
+        if (sortKey === "prezzo") {
+          res = a.prezzo - b.prezzo;
+        } else if (sortKey === "priorita") {
+          res = getPrioWeight(a.priorita) - getPrioWeight(b.priorita);
+        } else {
+          res = a[sortKey].localeCompare(b[sortKey], "it", { sensitivity: "base" });
+        }
+        return sortDir === "asc" ? res : -res;
+      });
+
+      const catsCount = new Set(sorted.map(i => i.categoria)).size;
+      const sum = sorted.reduce((acc, i) => acc + i.prezzo, 0);
+
+      document.getElementById("total-cats").textContent = catsCount;
+      document.getElementById("total-items").textContent = sorted.length;
+      document.getElementById("total-price").textContent = formatEuro(sum);
+
+      if (!sorted.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-msg">Nessun prodotto trovato.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sorted.map(it => {
+        const nameHtml = it.link && it.link.startsWith("http")
+          ? `<a href="${it.link}" target="_blank" rel="noopener noreferrer">${it.nome}</a>`
+          : it.nome;
+
+        return `
+          <tr>
+            <td class="col-cat">${it.categoria}</td>
+            <td class="col-name">${nameHtml}</td>
+            <td class="col-prio ${getPrioClass(it.priorita)}">${it.priorita ? it.priorita.toUpperCase() : "-"}</td>
+            <td class="col-price">${it.hasPrice ? formatEuro(it.prezzo) : "-"}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
     async function loadWishlist() {
-      const root = document.getElementById("wishlist-root");
+      const tbody = document.getElementById("wishlist-body");
 
       if (!WISHLIST_CSV_URL || WISHLIST_CSV_URL.startsWith("INCOLLA")) {
-        root.innerHTML = `<div style="color: #e5c07b;">Incolla il link CSV del tuo foglio in WISHLIST_CSV_URL.</div>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-msg" style="color: #e5c07b;">Incolla il link CSV in WISHLIST_CSV_URL.</td></tr>`;
         return;
       }
 
@@ -77,82 +172,40 @@
         const res = await fetch(WISHLIST_CSV_URL);
         const rows = parseCSV(await res.text());
 
-        const folders = {};
-        let totalItems = 0;
-        let grandTotal = 0;
-
-        rows.forEach(r => {
-          if (!r.nome) return;
-          const folderName = r.cartella ? r.cartella.trim() : "Altro";
-          const price = parsePrice(r.prezzo);
-
-          if (!folders[folderName]) folders[folderName] = [];
-          folders[folderName].push({
-            nome: r.nome,
-            prezzo: price,
+        items = rows
+          .filter(r => r.nome)
+          .map(r => ({
+            categoria: r.categoria ? r.categoria.trim() : "Altro",
+            nome: r.nome.trim(),
+            prezzo: parsePrice(r.prezzo),
             hasPrice: r.prezzo !== "",
-            priorita: r.priorita || "",
-            link: r.link || ""
-          });
+            priorita: (r.priorita || "").trim(),
+            link: (r.link || "").trim()
+          }));
 
-          totalItems++;
-          grandTotal += price;
-        });
-
-        const folderNames = Object.keys(folders);
-        document.getElementById("total-folders").textContent = folderNames.length;
-        document.getElementById("total-items").textContent = totalItems;
-        document.getElementById("total-price").textContent = formatEuro(grandTotal);
-
-        root.innerHTML = "";
-
-        folderNames.forEach(name => {
-          const items = folders[name];
-          const folderSum = items.reduce((acc, it) => acc + it.prezzo, 0);
-
-          const block = document.createElement("div");
-          block.className = "folder-block";
-
-          const header = document.createElement("div");
-          header.className = "folder-header";
-          header.innerHTML = `
-            <span class="folder-title">▾ ${name}/</span>
-            <span class="folder-meta">${items.length} item · <span class="folder-total">${formatEuro(folderSum)}</span></span>
-          `;
-
-          const ul = document.createElement("ul");
-          ul.className = "item-list";
-
-          items.forEach(it => {
-            const li = document.createElement("li");
-            li.className = "item-row";
-
-            const nameHtml = it.link && it.link.startsWith("http")
-              ? `<a href="${it.link}" target="_blank" rel="noopener noreferrer">${it.nome}</a>`
-              : it.nome;
-
-            li.innerHTML = `
-              <span class="item-name">${nameHtml}</span>
-              <span class="item-prio ${getPrioClass(it.priorita)}">${it.priorita ? it.priorita.toUpperCase() : "-"}</span>
-              <span class="item-price">${it.hasPrice ? formatEuro(it.prezzo) : "-"}</span>
-            `;
-            ul.appendChild(li);
-          });
-
-          // Click sulla cartella per aprire/chiudere
-          header.addEventListener("click", () => {
-            const isClosed = ul.classList.toggle("collapsed");
-            header.querySelector(".folder-title").textContent = `${isClosed ? "▸" : "▾"} ${name}/`;
-          });
-
-          block.appendChild(header);
-          block.appendChild(ul);
-          root.appendChild(block);
-        });
+        render();
       } catch (e) {
-        root.innerHTML = `<div style="color: #e06c75;">Errore nel caricamento della wishlist da Google Fogli.</div>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-msg" style="color: #e06c75;">Errore nel caricamento della wishlist da Google Fogli.</td></tr>`;
       }
     }
+
+    document.querySelectorAll(".wish-table th").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) {
+          sortDir = sortDir === "asc" ? "desc" : "asc";
+        } else {
+          sortKey = key;
+          sortDir = key === "prezzo" || key === "priorita" ? "desc" : "asc";
+        }
+        render();
+      });
+    });
+
+    document.getElementById("search-input").addEventListener("input", e => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      render();
+    });
 
     loadWishlist();
   </script>
