@@ -84,17 +84,16 @@
     }
 
     function getPrioWeight(prio) {
-      const p = (prio || "").toLowerCase();
-      if (p.includes("alt")) return 3;
-      if (p.includes("med")) return 2;
-      if (p.includes("bas")) return 1;
+      const n = parseInt(String(prio).trim(), 10);
+      if (n === 1 || n === 2 || n === 3) return n;
       return 0;
     }
 
     function getPrioClass(prio) {
-      const p = (prio || "").toLowerCase();
-      if (p.includes("alt")) return "prio-alta";
-      if (p.includes("med")) return "prio-media";
+      const w = getPrioWeight(prio);
+      if (w === 3) return "prio-alta";   // Rosso
+      if (w === 2) return "prio-media";  // Giallo
+      if (w === 1) return "prio-bassa";  // Grigio
       return "prio-bassa";
     }
 
@@ -145,15 +144,19 @@
       }
 
       tbody.innerHTML = sorted.map(it => {
-        const nameHtml = it.link && it.link.startsWith("http")
-          ? `<a href="${it.link}" target="_blank" rel="noopener noreferrer">${it.nome}</a>`
+        let cleanLink = (it.link || "").trim();
+        if (cleanLink && !cleanLink.startsWith("http")) {
+          cleanLink = "https://" + cleanLink;
+        }
+        const nameHtml = cleanLink
+          ? `<a href="${cleanLink}" target="_blank" rel="noopener noreferrer">${it.nome}</a>`
           : it.nome;
 
         return `
           <tr>
             <td class="col-cat">${it.categoria}</td>
             <td class="col-name">${nameHtml}</td>
-            <td class="col-prio ${getPrioClass(it.priorita)}">${it.priorita ? it.priorita.toUpperCase() : "-"}</td>
+            <td class="col-prio ${getPrioClass(it.priorita)}">${it.priorita ? it.priorita : "-"}</td>
             <td class="col-price">${it.hasPrice ? formatEuro(it.prezzo) : "-"}</td>
           </tr>
         `;
